@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vogliamo riprovarci?</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+      background: pink;
+    }
+
+    #startScreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: black;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #00ff00;
+      font-size: 3rem;
+      cursor: pointer;
+      z-index: 50;
+    }
+
+    .content {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding-top: 40px;
+      color: #d1006b;
+      display: none;
+      background: pink;
+      height: 100vh;
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 20px;
+    }
+
+    .buttons button, #nextBtn, #resetBtn, #yesNextBtn {
+      font-size: 2rem;
+      padding: 10px 25px;
+      margin: 10px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+    }
+
+    #yesBtn { background: #ff5ebc; color: white; }
+    #noBtn { background: black; color: white; }
+    #nextBtn { background: red; color: black; display: none; }
+    #resetBtn { background: red; color: black; display: none; }
+    #yesNextBtn { background: purple; color: black; display: none; }
+
+    .hearts-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: fixed;
+      top: -10vh;
+      font-size: 24px;
+      color: #ff66a3;
+      animation: fall linear infinite;
+      pointer-events: none;
+      z-index: -1 !important;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-50px) rotate(0deg); }
+      100% { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    #finalMsg {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 3rem;
+      text-align: center;
+      display: none;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="startScreen">Premi per iniziare</div>
+
+  <div class="hearts-container" id="hearts"></div>
+
+  <div class="content" id="mainContent">
+    <h1>vogliamo riprovarci? 🥹</h1>
+    <div class="buttons">
+      <button id="yesBtn">Si</button>
+      <button id="noBtn">No</button>
+    </div>
+  </div>
+
+  <div id="finalMsg"></div>
+  <button id="yesNextBtn">Avanti</button>
+  <button id="nextBtn">Avanti</button>
+  <button id="resetBtn">Auto Distruzione</button>
+
+  <audio id="musicMain" src="wanna be yours.mp3" loop></audio>
+  <audio id="musicNo" src="scary song.mp3" loop></audio>
+
+  <script>
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.textContent = "💘";
+      const size = Math.random() * 25 + 15;
+      heart.style.fontSize = size + "px";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.animationDuration = Math.random() * 3 + 3 + "s";
+      document.getElementById("hearts").appendChild(heart);
+      setTimeout(() => heart.remove(), 7000);
+    }
+
+    let heartsInterval = null;
+
+    const startScreen = document.getElementById('startScreen');
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const finalMsg = document.getElementById("finalMsg");
+    const nextBtn = document.getElementById("nextBtn");
+    const yesNextBtn = document.getElementById("yesNextBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const mainContent = document.getElementById("mainContent");
+    const musicMain = document.getElementById("musicMain");
+    const musicNo = document.getElementById("musicNo");
+
+    const noMessages = [
+      "hai fatto un GROSSO sbaglio...",
+      "so dove abiti",
+      "hai chiuso a chiave la porta di casa",
+      "ti senti al sicuro?",
+      "NICHY?"
+    ];
+
+    const yesMessages = [
+      "yeeee, ti amo tanto cucciolina mia, sei la mia vita💘💘🥹",
+      "ti amo tanto tanto",
+      "ci ho pensato molto e voglio ritornare con te, quindi sono davvero felice che tu abbia accettato",
+      "sei la migliore bimba mia 💘💘💘"
+    ];
+
+    let currentNoIndex = 0;
+    let currentYesIndex = 0;
+
+    startScreen.onclick = () => {
+      startScreen.style.display = 'none';
+      mainContent.style.display = 'block';
+      mainContent.style.background = 'pink';
+      musicMain.currentTime = 0;
+      musicMain.play();
+    };
+
+    yesBtn.onclick = () => {
+      currentYesIndex = 0;
+      mainContent.style.display = "none";
+      finalMsg.innerHTML = yesMessages[currentYesIndex];
+      finalMsg.style.color = "#ff66a3";
+      finalMsg.style.display = "block";
+      yesNextBtn.style.display = 'inline-block';
+      yesNextBtn.style.backgroundColor = 'purple'; // sfondo viola
+      heartsInterval = setInterval(createHeart, 120);
+      musicNo.pause();
+    };
+
+    yesNextBtn.onclick = () => {
+      currentYesIndex++;
+      if(currentYesIndex < yesMessages.length){
+        finalMsg.innerHTML = yesMessages[currentYesIndex];
+      } else {
+        yesNextBtn.style.display = 'none'; // scompare definitivamente
+      }
+    };
+
+    noBtn.onclick = () => {
+      document.body.style.background = "black";
+      mainContent.style.display = "none";
+      currentNoIndex = 0;
+      finalMsg.innerHTML = noMessages[currentNoIndex];
+      finalMsg.style.color = "red";
+      finalMsg.style.display = "block";
+      nextBtn.style.display = 'inline-block';
+      resetBtn.style.display = 'none';
+      musicMain.pause();
+      musicNo.currentTime = 0;
+      musicNo.play();
+      clearInterval(heartsInterval);
+    };
+
+    nextBtn.onclick = () => {
+      currentNoIndex++;
+      if(currentNoIndex < noMessages.length){
+        finalMsg.innerHTML = noMessages[currentNoIndex];
+        if(currentNoIndex === noMessages.length - 1){
+          nextBtn.style.display = 'none'; // scompare definitivamente all'ultima frase
+          startAutoDestructionCountdown();
+        }
+      }
+    };
+
+    function startAutoDestructionCountdown() {
+      let counter = 10;
+      resetBtn.textContent = `Auto Distruzione (${counter})`;
+      resetBtn.style.display = 'inline-block';
+      const interval = setInterval(() => {
+        counter--;
+        resetBtn.textContent = `Auto Distruzione (${counter})`;
+        if(counter <= 0){
+          clearInterval(interval);
+          resetBtn.style.display = 'none';
+          finalMsg.style.display = 'none';
+          document.body.style.background = 'pink';
+          mainContent.style.display = 'block';
+          musicNo.pause();
+          musicMain.currentTime = 0;
+          musicMain.play();
+        }
+      }, 1000);
+    }
+  </script>
+
+</body>
+</html>
